@@ -49,13 +49,5 @@ its legal moves, then click where to move it.
 The rules of Othello can be found [here](https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english).
 
 ## Thanks
-### Chess
-Full standard rules: castling, en passant, promotion (with a choice of piece),
-check, checkmate and stalemate. Draws by threefold repetition, the fifty-move
-rule and insufficient material are applied automatically. Click a piece to see
-its legal moves, then click where to move it.
-
-`java -cp out gamehub.games.chess.Chess` plays a random game in the terminal.
-
-## Othello
+### Othello
 I would like to thank H. Wang and B. Hardie for their contributions to the implementation of Othello.
