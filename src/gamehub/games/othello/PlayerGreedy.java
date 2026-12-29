@@ -1,3 +1,5 @@
+package gamehub.games.othello;
+
 /**
  * PlayerGreedy makes a move by considering all possible moves that the player
  * can make. Each move leaves the player with a total number of tokens.

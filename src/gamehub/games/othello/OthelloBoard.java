@@ -1,3 +1,5 @@
+package gamehub.games.othello;
+
 /**
  * Keep track of all of the tokens on the board. This understands some
  * interesting things about an Othello board, what the board looks like at the

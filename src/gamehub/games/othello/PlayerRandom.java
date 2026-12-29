@@ -1,3 +1,5 @@
+package gamehub.games.othello;
+
 import java.util.ArrayList;
 import java.util.Random;
 

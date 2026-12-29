@@ -1,24 +1,26 @@
+package gamehub.games.othello;
+
 /**
  * This controller uses the Model classes to allow the Human player P1 to play
- * the computer P2. The computer, P2 uses a greedy strategy. 
- * 
+ * the computer P2. The computer, P2 uses a random strategy. 
+ *
  *
  */
-public class OthelloControllerHumanVSGreedy {
-
+public class OthelloControllerHumanVSRandom {
+	
 	protected Othello othello;
 	PlayerHuman player1;
-	PlayerGreedy player2;
+	PlayerRandom player2;
 
-	public OthelloControllerHumanVSGreedy() {
+	public OthelloControllerHumanVSRandom(){
 		this.othello = new Othello();
+
 		this.player1 = new PlayerHuman(this.othello, OthelloBoard.P1);
-		this.player2 = new PlayerGreedy(othello, OthelloBoard.P2);
+		this.player2 = new PlayerRandom(this.othello, OthelloBoard.P2);
 	}
 
-	public void play() {
-
-		while (!othello.isGameOver()) {
+	public void play(){
+		while(!othello.isGameOver()){
 			this.report();
 
 			Move move = null;
@@ -34,31 +36,32 @@ public class OthelloControllerHumanVSGreedy {
 		}
 		this.reportFinal();
 	}
-
-	private void reportMove(char whosTurn, Move move) {
+	
+	private void reportMove(char whosTurn, Move move){
 		System.out.println(whosTurn + " makes move " + move + "\n");
 	}
 
 	private void report() {
-
-		String s = othello.getBoardString() + OthelloBoard.P1 + ":"
+		
+		String s = othello.getBoardString() + OthelloBoard.P1 + ":" 
 				+ othello.getCount(OthelloBoard.P1) + " "
-				+ OthelloBoard.P2 + ":" + othello.getCount(OthelloBoard.P2) + "  "
+				+ OthelloBoard.P2 + ":" + othello.getCount(OthelloBoard.P2) + "  " 
 				+ othello.getWhosTurn() + " moves next";
 		System.out.println(s);
 	}
 
 	private void reportFinal() {
-
-		String s = othello.getBoardString() + OthelloBoard.P1 + ":"
+		
+		String s = othello.getBoardString() + OthelloBoard.P1 + ":" 
 				+ othello.getCount(OthelloBoard.P1) + " "
-				+ OthelloBoard.P2 + ":" + othello.getCount(OthelloBoard.P2)
+				+ OthelloBoard.P2 + ":" + othello.getCount(OthelloBoard.P2) 
 				+ "  " + othello.getWinner() + " won\n";
 		System.out.println(s);
 	}
 
 	public static void main(String[] args) {
-		OthelloControllerHumanVSGreedy oc = new OthelloControllerHumanVSGreedy();
-		oc.play(); // this should work
+		
+		OthelloControllerHumanVSRandom oc = new OthelloControllerHumanVSRandom();
+		oc.play();
 	}
 }

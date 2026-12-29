@@ -1,3 +1,5 @@
+package gamehub.games.othello;
+
 public class OthelloControllerRandomVSRandom {
 	public static void main(String[] args) {
 		
