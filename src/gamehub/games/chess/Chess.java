@@ -80,6 +80,28 @@ public class Chess {
 		}
 	}
 
+	/**
+	 * @return a copy of this game, independent of the original
+	 */
+	public Chess copy() {
+		return new Chess(this);
+	}
+
+	private Chess(Chess other) {
+		board = other.board.copy();
+		whosTurn = other.whosTurn;
+		status = other.status;
+		legalMoves = other.legalMoves;
+		positions = new HashMap<>(other.positions);
+	}
+
+	/**
+	 * @return a copy of the current position
+	 */
+	public ChessBoard copyBoard() {
+		return board.copy();
+	}
+
 	public Status getStatus() {
 		return status;
 	}

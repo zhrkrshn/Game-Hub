@@ -5,7 +5,7 @@ running.
 
 Games available:
 - **Othello**: play against another human, a Greedy bot or a Random bot, with a GUI.
-- **Chess**: standard chess for two players on one screen.
+- **Chess**: play against another human, a Greedy bot or an Evaluator bot.
 
 ## Running
 Requires Java 11 or newer. From the repository root:
@@ -42,6 +42,12 @@ Full standard rules: castling, en passant, promotion (with a choice of piece),
 check, checkmate and stalemate. Draws by threefold repetition, the fifty-move
 rule and insufficient material are applied automatically. Click a piece to see
 its legal moves, then click where to move it.
+
+Either side can be a Human or one of two bots:
+- **Greedy** makes the move that leaves it the most material, taking a
+  checkmate when it can.
+- **Evaluator** looks 3 moves (plies) ahead with minimax and alpha-beta pruning,
+  scoring the positions it reaches by material and piece placement.
 
 `java -cp out gamehub.games.chess.Chess` plays a random game in the terminal.
 

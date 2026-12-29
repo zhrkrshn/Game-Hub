@@ -16,7 +16,7 @@ public class ChessGame implements Game {
 
 	@Override
 	public String getDescription() {
-		return "Standard chess for two players.";
+		return "Play against a human, a Greedy bot or an Evaluator bot.";
 	}
 
 	@Override

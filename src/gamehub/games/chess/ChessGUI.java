@@ -24,20 +24,29 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import javax.swing.UIManager;
 
 /**
- * A Swing GUI for two players to play chess. Run main to play.
+ * A Swing GUI for chess. Run main to play.
  *
- * Click a piece to select it; its legal moves are marked. Click a marked
- * square to move there.
+ * Each side can be a Human, Greedy or Evaluator player. Humans click a piece to
+ * select it; its legal moves are marked. Click a marked square to move there.
  */
 public class ChessGUI extends JFrame {
+
+	private static final String HUMAN = "Human";
+	private static final String GREEDY = "Greedy";
+	private static final String EVALUATOR = "Evaluator";
+	private static final String[] PLAYER_TYPES = { HUMAN, GREEDY, EVALUATOR };
+	private static final int COMPUTER_DELAY_MS = 450; // pause so you can watch computer moves
 
 	private static final Color BACKGROUND = new Color(0x2B2B2B);
 	private static final Color LIGHT = new Color(0xEEDDBB);
@@ -53,19 +62,33 @@ public class ChessGUI extends JFrame {
 	private Chess chess = new Chess();
 	private Move lastMove = null;
 	private int selectedRow = -1, selectedCol = -1;
+	private int generation = 0; // bumped to discard a computer move that is no longer wanted
 
+	private final JComboBox<String> whiteChoice = new JComboBox<>(PLAYER_TYPES);
+	private final JComboBox<String> blackChoice = new JComboBox<>(PLAYER_TYPES);
+	private final Timer computerTimer;
 	private final JCheckBox flipBox = new JCheckBox("Flip board");
 	private final JLabel status = new JLabel(" ");
 	private final BoardPanel boardPanel = new BoardPanel();
 
 	public ChessGUI() {
 		super("Chess");
+		blackChoice.setSelectedItem(EVALUATOR);
+
+		computerTimer = new Timer(COMPUTER_DELAY_MS, e -> startComputerMove());
+		computerTimer.setRepeats(false);
 
 		JButton newGameButton = new JButton("New game");
 		newGameButton.addActionListener(e -> newGame());
 		flipBox.addActionListener(e -> boardPanel.repaint());
+		whiteChoice.addActionListener(e -> playersChanged());
+		blackChoice.addActionListener(e -> playersChanged());
 
 		JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+		controls.add(new JLabel("White:"));
+		controls.add(whiteChoice);
+		controls.add(new JLabel("Black:"));
+		controls.add(blackChoice);
 		controls.add(newGameButton);
 		controls.add(flipBox);
 
@@ -82,6 +105,7 @@ public class ChessGUI extends JFrame {
 		setMinimumSize(new Dimension(480, 520));
 		setLocationRelativeTo(null);
 		refresh();
+		scheduleNextTurn();
 	}
 
 	private void newGame() {
@@ -89,19 +113,85 @@ public class ChessGUI extends JFrame {
 		lastMove = null;
 		selectedRow = selectedCol = -1;
 		refresh();
+		scheduleNextTurn();
+	}
+
+	private void playersChanged() {
+		selectedRow = selectedCol = -1;
+		refresh();
+		scheduleNextTurn();
+	}
+
+	/** Start the computer's timer if it is a computer's turn; otherwise wait for a click. */
+	private void scheduleNextTurn() {
+		computerTimer.stop();
+		generation++;
+		if (!chess.isGameOver() && !isHumanTurn()) {
+			computerTimer.start();
+		}
+	}
+
+	/** Find the computer's move in the background so the window stays responsive. */
+	private void startComputerMove() {
+		if (chess.isGameOver() || isHumanTurn()) {
+			return;
+		}
+		int started = generation;
+		Chess game = chess.copy();
+		char side = game.getWhosTurn();
+		String type = typeOf(side);
+		refresh();
+		new SwingWorker<Move, Void>() {
+			@Override
+			protected Move doInBackground() {
+				return EVALUATOR.equals(type) ? new PlayerEvaluator(game, side).getMove()
+						: new PlayerGreedy(game, side).getMove();
+			}
+
+			@Override
+			protected void done() {
+				if (started != generation) {
+					return;
+				}
+				try {
+					Move move = get();
+					if (chess.move(move)) {
+						lastMove = move;
+					}
+				} catch (Exception ex) {
+					JOptionPane.showMessageDialog(ChessGUI.this, "Computer move failed: " + ex, "Chess",
+							JOptionPane.ERROR_MESSAGE);
+				}
+				refresh();
+				scheduleNextTurn();
+			}
+		}.execute();
+	}
+
+	private String typeOf(char side) {
+		JComboBox<String> box = side == ChessBoard.WHITE ? whiteChoice : blackChoice;
+		return (String) box.getSelectedItem();
+	}
+
+	private boolean isHumanTurn() {
+		char turn = chess.getWhosTurn();
+		return turn != ChessBoard.EMPTY && HUMAN.equals(typeOf(turn));
 	}
 
 	private void squareClicked(int row, int col) {
-		if (chess.isGameOver()) {
+		if (chess.isGameOver() || !isHumanTurn()) {
 			return;
 		}
 		List<Move> moves = movesTo(row, col);
 		if (!moves.isEmpty()) {
 			Move move = moves.size() == 1 ? moves.get(0) : choosePromotion(moves);
+			selectedRow = selectedCol = -1;
 			if (move != null && chess.move(move)) {
 				lastMove = move;
+				refresh();
+				scheduleNextTurn();
+				return;
 			}
-			selectedRow = selectedCol = -1;
 		} else if (ChessBoard.sideOf(chess.getPiece(row, col)) == chess.getWhosTurn()
 				&& !(row == selectedRow && col == selectedCol)) {
 			selectedRow = row;
@@ -160,7 +250,10 @@ public class ChessGUI extends JFrame {
 			text = "Draw by insufficient material.";
 			break;
 		default:
-			text = name(chess.getWhosTurn()) + " to move" + (chess.isInCheck() ? " (check)." : ".");
+			char turn = chess.getWhosTurn();
+			String check = chess.isInCheck() ? " (check)" : "";
+			text = isHumanTurn() ? name(turn) + " to move" + check + "."
+					: name(turn) + " (" + typeOf(turn) + ")" + check + " is thinking…";
 		}
 		status.setText(text);
 		boardPanel.repaint();
