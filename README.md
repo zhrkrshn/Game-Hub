@@ -5,6 +5,7 @@ running.
 
 Games available:
 - **Othello**: play against another human, a Greedy bot or a Random bot, with a GUI.
+- **Chess**: play against another human, a Greedy bot or an Evaluator bot.
 
 ## Running
 Requires Java 11 or newer. From the repository root:
@@ -27,6 +28,7 @@ src/gamehub/
   GameRegistry.java   the list of games the launcher shows
   GameHub.java        the launcher window (main entry point)
   games/othello/      the Othello game and its OthelloGame adapter
+  games/chess/        the chess game and its ChessGame adapter
 ```
 
 ## Adding a game
@@ -34,6 +36,20 @@ src/gamehub/
 2. Implement `gamehub.Game`: a name, a one-line description, and `launch()`,
    which returns the game's window.
 3. Add an instance to the list in `GameRegistry`.
+
+## Chess
+Full standard rules: castling, en passant, promotion (with a choice of piece),
+check, checkmate and stalemate. Draws by threefold repetition, the fifty-move
+rule and insufficient material are applied automatically. Click a piece to see
+its legal moves, then click where to move it.
+
+Either side can be a Human or one of two bots:
+- **Greedy** makes the move that leaves it the most material, taking a
+  checkmate when it can.
+- **Evaluator** looks 3 moves (plies) ahead with minimax and alpha-beta pruning,
+  scoring the positions it reaches by material and piece placement.
+
+`java -cp out gamehub.games.chess.Chess` plays a random game in the terminal.
 
 ## Othello
 The rules of Othello can be found [here](https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english).
