@@ -39,4 +39,5 @@ src/gamehub/
 The rules of Othello can be found [here](https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english).
 
 ## Thanks
-I would like to thank H. Wang and B. Hardie for their contributions to some of the methods of this project.
+### Othello
+I would like to thank H. Wang and B. Hardie for their contributions to the implementation of Othello.
