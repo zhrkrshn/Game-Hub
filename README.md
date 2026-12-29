@@ -1,14 +1,42 @@
-# Othello-Game
-Lets you play the game Othello against another human, a Greedy bot, or a Random bot – now with GUI!
+# Game Hub
+A small service for launching different games from one place. Pick a game in
+the launcher and it opens in its own window. Closing a game leaves the launcher
+running.
+
+Games available:
+- **Othello**: play against another human, a Greedy bot or a Random bot, with a GUI.
 
 ## Running
-Compile all files with `javac *.java`, then run OthelloGUI with `java OthelloGUI`.
+Requires Java 11 or newer. From the repository root:
 
-## Playing the Game
+```bash
+javac -d out $(find src -name '*.java')
+```
+
+```bash
+java -cp out gamehub.GameHub
+```
+
+The original terminal controllers still work, e.g.
+`java -cp out gamehub.games.othello.OthelloControllerHumanVSGreedy`.
+
+## Project layout
+```
+src/gamehub/
+  Game.java           the interface every game implements
+  GameRegistry.java   the list of games the launcher shows
+  GameHub.java        the launcher window (main entry point)
+  games/othello/      the Othello game and its OthelloGame adapter
+```
+
+## Adding a game
+1. Put the game's code in its own package under `src/gamehub/games/`.
+2. Implement `gamehub.Game`: a name, a one-line description, and `launch()`,
+   which returns the game's window.
+3. Add an instance to the list in `GameRegistry`.
+
+## Othello
 The rules of Othello can be found [here](https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english).
-
-## Versus What?
-This game lets you play against a random bot, a greedy bot, or another human!
 
 ## Thanks
 I would like to thank H. Wang and B. Hardie for their contributions to some of the methods of this project.
