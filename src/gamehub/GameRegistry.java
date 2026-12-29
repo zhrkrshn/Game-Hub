@@ -2,6 +2,7 @@ package gamehub;
 
 import java.util.List;
 
+import gamehub.games.chess.ChessGame;
 import gamehub.games.othello.OthelloGame;
 
 /**
@@ -10,7 +11,8 @@ import gamehub.games.othello.OthelloGame;
 public final class GameRegistry {
 
 	private static final List<Game> GAMES = List.of(
-			new OthelloGame());
+			new OthelloGame(),
+			new ChessGame());
 
 	private GameRegistry() {
 	}
